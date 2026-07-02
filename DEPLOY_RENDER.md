@@ -86,9 +86,9 @@ git push -u origin main
 
 **Runtime:** `Python 3`
 
-**Build Command:** (deja vacío, Render detectará automáticamente)
+**Build Command:** `pip install -r requirements.txt`
 
-**Start Command:** (deja vacío, Render usará el Procfile)
+**Start Command:** `gunicorn app:app`
 
 ### 4.3 Configurar Variables de Entorno
 
