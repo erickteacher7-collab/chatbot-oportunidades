@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot - Programa Oportunidades</title>
+    <!-- Enlace al archivo de estilos CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Encabezado del chatbot -->
+        <header class="header">
+            <h1>🎓 Asistente Virtual - Programa Oportunidades</h1>
+            <p class="subtitle">Estoy aquí para ayudar a estudiantes y padres de familia</p>
+        </header>
+
+        <!-- Área de chat donde se muestran los mensajes -->
+        <div class="chat-container" id="chatContainer">
+            <!-- Mensaje de bienvenida inicial -->
+            <div class="message bot-message">
+                <div class="message-content">
+                    <p>¡Hola! 👋 Soy el asistente virtual del Programa Oportunidades. ¿En qué puedo ayudarte hoy?</p>
+                    <p class="hint">Puedes preguntarme sobre horarios, actividades, evaluaciones, plataformas o cualquier duda sobre el programa.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario para enviar mensajes -->
+        <form class="input-container" id="chatForm">
+            <input 
+                type="text" 
+                id="messageInput" 
+                class="message-input" 
+                placeholder="Escribe tu pregunta aquí..." 
+                autocomplete="off"
+                required
+            >
+            <button type="submit" class="send-button" id="sendButton">
+                <span class="button-text">Enviar</span>
+                <span class="button-icon">➤</span>
+            </button>
+        </form>
+
+        <!-- Indicador de carga (oculto por defecto) -->
+        <div class="loading" id="loadingIndicator" style="display: none;">
+            <span class="loading-dot"></span>
+            <span class="loading-dot"></span>
+            <span class="loading-dot"></span>
+        </div>
+    </div>
+
+    <!-- Script JavaScript para manejar la interacción del chat -->
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const chatContainer = document.getElementById('chatContainer');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const sendButton = document.getElementById('sendButton');
+
+        // Función para agregar un mensaje al chat
+        function addMessage(content, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'message user-message' : 'message bot-message';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.innerHTML = `<p>${content}</p>`;
+            
+            messageDiv.appendChild(messageContent);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll automático hacia el último mensaje
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Función para mostrar/ocultar el indicador de carga
+        function setLoading(isLoading) {
+            loadingIndicator.style.display = isLoading ? 'flex' : 'none';
+            sendButton.disabled = isLoading;
+            messageInput.disabled = isLoading;
+        }
+
+        // Manejar el envío del formulario
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Mostrar mensaje del usuario
+            addMessage(message, true);
+            messageInput.value = '';
+            
+            // Mostrar indicador de carga
+            setLoading(true);
+
+            try {
+                // Enviar mensaje al servidor
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `message=${encodeURIComponent(message)}`
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    addMessage(`❌ Error: ${data.error}`, false);
+                } else {
+                    addMessage(data.response, false);
+                }
+            } catch (error) {
+                addMessage('❌ Error de conexión. Por favor intenta nuevamente.', false);
+            } finally {
+                setLoading(false);
+                messageInput.focus();
+            }
+        });
+
+        // Permitir enviar mensaje con la tecla Enter
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

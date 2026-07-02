@@ -1,0 +1,35 @@
+# Archivos de entorno con claves sensibles
+.env
+
+# Entorno virtual de Python
+venv/
+env/
+ENV/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Archivos de VS Code
+.vscode/
+*.code-workspace
+
+# Archivos de sistema Windows
+Thumbs.db
+Desktop.ini
+
+# Archivos macOS
+.DS_Store
+
+# Archivos de logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Carpeta information con documentos
+information/
