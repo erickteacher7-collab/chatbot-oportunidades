@@ -12,7 +12,7 @@ import os
 # Cargar las variables de entorno desde el archivo .env
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='static', static_url_path='/static')
 
 # =====================================================
 # CONFIGURACIÓN DE LA PERSONALIDAD DEL CHATBOT
